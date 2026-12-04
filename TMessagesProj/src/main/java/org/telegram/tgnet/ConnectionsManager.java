@@ -37,6 +37,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.CaptchaController;
 import org.telegram.messenger.EmuDetector;
+import org.telegram.messenger.FeedReports;
 import org.telegram.messenger.FileLoadOperation;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
@@ -827,6 +828,9 @@ public class ConnectionsManager extends BaseController {
             packageId = "";
         }
 
+        // Debug menu, private builds: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+        // Read at each account's first init, so a change takes effect after a restart.
+        native_setRustEngine(BuildVars.DEBUG_PRIVATE_VERSION && org.telegram.utils.settings.SharedSettings.mtprotoRustEngine.get());
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
         checkConnection();
     }
@@ -985,14 +989,11 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onConnectionStateChanged(final int state, final int currentAccount) {
-        try {
-            AndroidUtilities.runOnUIThread(() -> {
-                getInstance(currentAccount).connectionState = state;
-                AccountInstance.getInstance(currentAccount).getNotificationCenter().postNotificationName(NotificationCenter.didUpdateConnectionState);
-            });
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
+        AndroidUtilities.runOnUIThread(() -> {
+            getInstance(currentAccount).connectionState = state;
+            FeedReports.connectionChanged(currentAccount, state); // reads in flight at a drop (O7)
+            AccountInstance.getInstance(currentAccount).getNotificationCenter().postNotificationName(NotificationCenter.didUpdateConnectionState);
+        });
     }
 
     public static boolean reseting;
@@ -1110,7 +1111,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onInternalPushReceived(final int currentAccount) {
-        if (MessagesController.getInstance(currentAccount).backgroundConnection) {
+        if (MessagesController.getInstance(currentAccount).config.backgroundConnection.get()) {
             KeepAliveJob.startJob();
         }
     }
@@ -1226,9 +1227,8 @@ public class ConnectionsManager extends BaseController {
     public static native void native_setSystemLangCode(int currentAccount, String langCode);
 
     public static native void native_setJava(boolean useJavaByteBuffers);
-
     public static native void native_setJava(int instanceNum);
-
+    public static native void native_setRustEngine(boolean value);
     public static native void native_setPushConnectionEnabled(int currentAccount, boolean value);
 
     public static native void native_applyDnsConfig(int currentAccount, long address, String phone, int date);

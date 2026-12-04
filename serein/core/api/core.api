@@ -166,10 +166,10 @@ public abstract interface class com/eltavine/sereingram/core/Options$StoreProvid
 }
 
 public abstract interface class com/eltavine/sereingram/core/SereinModule {
-	public abstract fun forgetAccount (I)V
+	public fun forgetAccount (I)V
 	public abstract fun getId ()Ljava/lang/String;
-	public abstract fun getOptions ()Ljava/util/List;
-	public abstract fun start (Lcom/eltavine/sereingram/core/ModuleContext;)V
+	public fun getOptions ()Ljava/util/List;
+	public fun start (Lcom/eltavine/sereingram/core/ModuleContext;)V
 }
 
 public final class com/eltavine/sereingram/core/SereinModule$DefaultImpls {

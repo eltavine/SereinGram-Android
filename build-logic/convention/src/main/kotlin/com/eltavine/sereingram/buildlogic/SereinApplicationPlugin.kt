@@ -1,6 +1,7 @@
 package com.eltavine.sereingram.buildlogic
 
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.HostTestBuilder
 import com.android.build.api.variant.ResValue
 import io.sentry.android.gradle.extensions.SentryPluginExtension
 import org.gradle.api.GradleException
@@ -62,6 +63,7 @@ class SereinApplicationPlugin : Plugin<Project> {
                         )
                     }
                     android.defaultConfig.applicationId = APPLICATION_ID
+                    android.buildFeatures.resValues = true
                     // Upstream reads these from a properties file only; CI passes them in the environment.
                     telegramApiId(properties["TELEGRAM_APP_ID"])?.let { android.defaultConfig.buildConfigField("int", "APP_ID", it) }
                     telegramApiHash(properties["TELEGRAM_APP_HASH"])?.let { android.defaultConfig.buildConfigField("String", "APP_HASH", "\"$it\"") }
@@ -71,7 +73,7 @@ class SereinApplicationPlugin : Plugin<Project> {
                     // Build type sources take precedence over src/main, which upstream owns.
                     android.buildTypes.forEach { buildType ->
                         val sourceSet = android.sourceSets.getByName(buildType.name)
-                        sourceSet.res.srcDir(OVERLAY_RES)
+                        sourceSet.res.directories.add(OVERLAY_RES)
                         sourceSet.manifest.srcFile(OVERLAY_MANIFEST)
                     }
                     // The unit tests merge the manifests of the app's libraries, some of which need a newer SDK than the app.
@@ -92,6 +94,11 @@ class SereinApplicationPlugin : Plugin<Project> {
                         val debug = android.signingConfigs.getByName("debug")
                         android.buildTypes.forEach { it.signingConfig = debug }
                     }
+                }
+                // AGP 9 disables unit tests on non-debug build types by default; debug enables
+                // DEBUG_PRIVATE_VERSION, where FileLog calls System.exit(2) under Robolectric.
+                beforeVariants(selector().withBuildType("release")) { variantBuilder ->
+                    variantBuilder.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
                 }
                 // Account type and intent targets in res/xml must follow the final id.
                 onVariants { variant ->

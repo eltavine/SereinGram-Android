@@ -320,14 +320,17 @@ public class ApplicationLoader extends Application {
         }
         Utilities.stageQueue.postRunnable(() -> {
             SendMessagesHelper.getInstance(account).checkUnsentMessages();
+            FeedReports.resume(account);
             ContactsController.getInstance(account).checkAppAccount();
             DownloadController.getInstance(account);
         });
 //        BillingController.getInstance().startConnection();
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
         // frame does not wait for it.
-        AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(
-                () -> org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext)), 3000);
+        AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(() -> {
+            org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
+            org.telegram.ui.Dictation.DictationLid.ensureOnStartup(applicationContext);
+        }), 3000);
     }
 
     public ApplicationLoader() {

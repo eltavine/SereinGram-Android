@@ -7,7 +7,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidExtension
 
 /**
  * A SereinGram module that needs the Android framework but not Telegram, such
@@ -17,7 +17,6 @@ class SereinAndroidLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.library")
-            pluginManager.apply("org.jetbrains.kotlin.android")
             checkKotlinVersion()
             extensions.configure<LibraryAndroidComponentsExtension> { checkAndroidGradlePluginVersion(pluginVersion) }
             extensions.configure<LibraryExtension> {
@@ -28,7 +27,7 @@ class SereinAndroidLibraryPlugin : Plugin<Project> {
                 compileOptions.targetCompatibility = JavaVersion.VERSION_11
                 testOptions.unitTests.isIncludeAndroidResources = true
             }
-            extensions.configure<KotlinAndroidProjectExtension> {
+            extensions.configure<KotlinAndroidExtension> {
                 explicitApi()
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
             }

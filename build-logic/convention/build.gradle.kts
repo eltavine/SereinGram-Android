@@ -8,8 +8,7 @@ dependencies {
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.sentry.gradlePlugin)
-    // The root build has no KSP on its classpath, so the conventions bring it.
-    implementation(libs.ksp.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin)
     implementation(libs.room.gradlePlugin)
     implementation(libs.binaryCompatibilityValidator.gradlePlugin)
 }

@@ -35,10 +35,10 @@ public final class com/eltavine/sereingram/settings/SettingsCategory : java/lang
 
 public abstract interface class com/eltavine/sereingram/settings/SettingsCondition {
 	public static final field Companion Lcom/eltavine/sereingram/settings/SettingsCondition$Companion;
-	public abstract fun and (Lcom/eltavine/sereingram/settings/SettingsCondition;)Lcom/eltavine/sereingram/settings/SettingsCondition;
+	public fun and (Lcom/eltavine/sereingram/settings/SettingsCondition;)Lcom/eltavine/sereingram/settings/SettingsCondition;
 	public abstract fun holds (Lcom/eltavine/sereingram/settings/SettingsState;)Z
-	public abstract fun not ()Lcom/eltavine/sereingram/settings/SettingsCondition;
-	public abstract fun or (Lcom/eltavine/sereingram/settings/SettingsCondition;)Lcom/eltavine/sereingram/settings/SettingsCondition;
+	public fun not ()Lcom/eltavine/sereingram/settings/SettingsCondition;
+	public fun or (Lcom/eltavine/sereingram/settings/SettingsCondition;)Lcom/eltavine/sereingram/settings/SettingsCondition;
 }
 
 public final class com/eltavine/sereingram/settings/SettingsCondition$Companion {
@@ -54,12 +54,12 @@ public final class com/eltavine/sereingram/settings/SettingsCondition$DefaultImp
 }
 
 public abstract interface class com/eltavine/sereingram/settings/SettingsContributor {
-	public abstract fun getSettingsCategory ()Lcom/eltavine/sereingram/settings/SettingsCategory;
+	public fun getSettingsCategory ()Lcom/eltavine/sereingram/settings/SettingsCategory;
 	public abstract fun getSettingsIcon ()I
-	public abstract fun getSettingsKey ()Ljava/lang/String;
-	public abstract fun getSettingsOrder ()I
+	public fun getSettingsKey ()Ljava/lang/String;
+	public fun getSettingsOrder ()I
 	public abstract fun getSettingsPage ()Lcom/eltavine/sereingram/settings/SettingsPage;
-	public abstract fun getSettingsTint ()Lcom/eltavine/sereingram/settings/SettingsTint;
+	public fun getSettingsTint ()Lcom/eltavine/sereingram/settings/SettingsTint;
 }
 
 public final class com/eltavine/sereingram/settings/SettingsContributor$DefaultImpls {
@@ -88,9 +88,9 @@ public final class com/eltavine/sereingram/settings/SettingsPageKt {
 }
 
 public abstract interface class com/eltavine/sereingram/settings/SettingsRow {
-	public abstract fun getEnabledWhen ()Lcom/eltavine/sereingram/settings/SettingsCondition;
-	public abstract fun getShownWhen ()Lcom/eltavine/sereingram/settings/SettingsCondition;
-	public abstract fun getSummary ()Ljava/lang/Integer;
+	public fun getEnabledWhen ()Lcom/eltavine/sereingram/settings/SettingsCondition;
+	public fun getShownWhen ()Lcom/eltavine/sereingram/settings/SettingsCondition;
+	public fun getSummary ()Ljava/lang/Integer;
 }
 
 public final class com/eltavine/sereingram/settings/SettingsRow$Action : com/eltavine/sereingram/settings/SettingsRow {

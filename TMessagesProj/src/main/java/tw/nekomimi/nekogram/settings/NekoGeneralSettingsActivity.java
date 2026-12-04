@@ -184,8 +184,6 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
     private final AbstractConfigCell headerFolder = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString("Folder")));
     private final AbstractConfigCell filterTabsPreviewRow = cellGroup.appendCell(new ConfigCellCustom("Folder", ConfigCellCustom.CUSTOM_ITEM_FilterTabsPreview, false));
     private final AbstractConfigCell hideAllTabRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.hideAllTab, LocaleController.getString("HideAllTabAbout")));
-    private final AbstractConfigCell openArchiveOnPullRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.openArchiveOnPull));
-    private final AbstractConfigCell disablePullDownSearchRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.disablePullDownSearch));
     private final AbstractConfigCell ignoreMutedCountRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.ignoreMutedCount));
     private final AbstractConfigCell ignoreFolderCountRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getIgnoreFolderCount()));
     private final AbstractConfigCell tabsTitleTypeRow = cellGroup.appendCell(new ConfigCellSelectBox(null, NekoConfig.tabsTitleType,
@@ -201,7 +199,6 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                     LocaleController.getString(R.string.TabStylePure),
                     LocaleController.getString(R.string.TabStylePills),
             }, null));
-    private final AbstractConfigCell hideFilterMuteAllRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getHideFilterMuteAll()));
     private final AbstractConfigCell dividerFolder = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell header_notification = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString("NekoGeneralNotification")));
@@ -234,6 +231,9 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                     LocaleController.getString(R.string.CommunityAvatarTapActionCommunity),
                     LocaleController.getString(R.string.CommunityAvatarTapActionArrow),
             }, null));
+    private final AbstractConfigCell openArchiveOnPullRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.openArchiveOnPull));
+    private final AbstractConfigCell disablePullDownSearchRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.disablePullDownSearch));
+    private final AbstractConfigCell hideFilterMuteAllRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getHideFilterMuteAll()));
     private final AbstractConfigCell divider4 = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell header5 = cellGroup.appendCell(new ConfigCellHeader(LocaleController.getString("Appearance")));
@@ -403,6 +403,7 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                 }
                 if (position == cellGroup.rows.indexOf(pgpAppRow)) {
                     PopupBuilder builder = new PopupBuilder(view);
+                    builder.setTitle(LocaleController.getString("OpenPGPApp", R.string.OpenPGPApp));
 
                     builder.addSubItem(0, LocaleController.getString("None", R.string.None));
 
@@ -427,6 +428,11 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                         }
                     }
 
+                    int selectedPgp = appsMap.indexOf(NekoConfig.openPGPApp.String());
+                    if (selectedPgp >= 0) {
+                        builder.setSelectedItem(selectedPgp);
+                    }
+
                     builder.setDelegate((i) -> {
                         NekoConfig.openPGPApp.setConfigString(appsMap.get(i));
                         NekoConfig.openPGPKeyId.setConfigLong(0L);
@@ -440,11 +446,25 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                 } else if (position == cellGroup.rows.indexOf(translationProviderRow)) {
                     if (!((ConfigCellCustom) a).enabled) return;
                     PopupBuilder builder = new PopupBuilder(view);
+                    builder.setTitle(LocaleController.getString("TranslationProvider", R.string.TranslationProvider));
+                    int currentProvider = NekoConfig.translationProvider.Int();
+                    int[] providers = Translator.getProviders();
+                    int selected = -1;
+                    for (int i = 0; i < providers.length; i++) {
+                        if (providers[i] == currentProvider) {
+                            selected = i;
+                            break;
+                        }
+                    }
+                    if (selected >= 0) {
+                        builder.setSelectedItem(selected);
+                    }
 
                     builder.setItems(new String[]{
                             LocaleController.getString(R.string.ProviderGoogleTranslate),
                             LocaleController.getString(R.string.ProviderGoogleTranslateCN),
                             LocaleController.getString(R.string.ProviderGoogleTranslate) + " 2",
+                            LocaleController.getString(R.string.ProviderYandexTranslate),
                             LocaleController.getString(R.string.ProviderLingocloud),
                             LocaleController.getString(R.string.ProviderMicrosoftTranslator),
                             LocaleController.getString(R.string.ProviderVolcengineTranslate),
@@ -455,7 +475,7 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                             LocaleController.getString(R.string.ProviderDeepLTranslate),
                             LocaleController.getString(R.string.ProviderDeepLFreeTranslate),
                     }, (i, __) -> {
-                        NekoConfig.translationProvider.setConfigInt(i + 1);
+                        NekoConfig.translationProvider.setConfigInt(Translator.getProviders()[i]);
                         updateRows();
                         listAdapter.notifyItemChanged(position);
                         return Unit.INSTANCE;
@@ -464,7 +484,11 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                 } else if (position == cellGroup.rows.indexOf(translateToLangRow) || position == cellGroup.rows.indexOf(translateInputToLangRow)) {
                     Translator.showTargetLangSelect(view, position == cellGroup.rows.indexOf(translateInputToLangRow), (locale) -> {
                         if (position == cellGroup.rows.indexOf(translateToLangRow)) {
-                            NekoConfig.translateToLang.setConfigString(TranslatorKt.getLocale2code(locale));
+                            if (locale.equals(LocaleController.getInstance().currentLocale)) {
+                                NekoConfig.translateToLang.setConfigString("");
+                            } else {
+                                NekoConfig.translateToLang.setConfigString(TranslatorKt.getLocale2code(locale));
+                            }
                         } else {
                             NekoConfig.translateInputLang.setConfigString(TranslatorKt.getLocale2code(locale));
                         }
@@ -780,6 +804,9 @@ private final AbstractConfigCell defaultHlsVideoQualityRow = cellGroup.appendCel
                                     break;
                                 case Translator.providerGoogle2:
                                     value = LocaleController.getString(R.string.ProviderGoogleTranslate) + " 2";
+                                    break;
+                                case Translator.providerYandex:
+                                    value = LocaleController.getString(R.string.ProviderYandexTranslate);
                                     break;
                                 case Translator.providerLingo:
                                     value = LocaleController.getString(R.string.ProviderLingocloud);

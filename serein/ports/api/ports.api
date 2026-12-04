@@ -38,7 +38,9 @@ public abstract interface class com/eltavine/sereingram/ports/HistoryStore {
 	public abstract fun clearAll ()V
 	public abstract fun count (JLcom/eltavine/sereingram/ports/RecordKind;)I
 	public abstract fun deleted (JII)Ljava/util/List;
+	public static synthetic fun deleted$default (Lcom/eltavine/sereingram/ports/HistoryStore;JIIILjava/lang/Object;)Ljava/util/List;
 	public abstract fun deletedTexts (JII)Ljava/util/List;
+	public static synthetic fun deletedTexts$default (Lcom/eltavine/sereingram/ports/HistoryStore;JIIILjava/lang/Object;)Ljava/util/List;
 	public abstract fun deletedTextsAfter (JII)Ljava/util/List;
 	public abstract fun forget (JLjava/util/Collection;)V
 	public abstract fun revisions (JI)Ljava/util/List;
