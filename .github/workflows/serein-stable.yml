@@ -82,7 +82,7 @@ jobs:
           fi
 
       - name: Set up uv.
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
 
@@ -108,7 +108,7 @@ jobs:
 
       - name: Publish the GitHub release.
         id: release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: ${{ steps.build.outputs.apk-dir }}/*.apk
           fail_on_unmatched_files: true
