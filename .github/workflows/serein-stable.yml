@@ -30,7 +30,7 @@ jobs:
     needs:
       - ci
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: telegram
     permissions:
       contents: write
@@ -62,7 +62,7 @@ jobs:
           fi
 
       - name: Check out the libraries Gradle configures.
-        run: git submodule update --init --depth 1 TMessagesProj/lib/jlatexmath TMessagesProj_Modules/media
+        run: git submodule update --init --depth 1 TMessagesProj_Modules/jlatexmath TMessagesProj_Modules/media
 
       - name: Check the secrets of the telegram environment.
         env:

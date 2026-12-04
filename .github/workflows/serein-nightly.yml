@@ -32,7 +32,7 @@ jobs:
     # Only commits pushed to main, not proposed ones, and only once CI passed.
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: telegram
     permissions:
       contents: write
@@ -56,7 +56,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out the libraries Gradle configures.
-        run: git submodule update --init --depth 1 TMessagesProj/lib/jlatexmath TMessagesProj_Modules/media
+        run: git submodule update --init --depth 1 TMessagesProj_Modules/jlatexmath TMessagesProj_Modules/media
 
       - name: Check that main has not moved past the commit.
         id: newest
